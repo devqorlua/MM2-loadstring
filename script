@@ -1,0 +1,595 @@
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+local player = Players.LocalPlayer
+local root = player:FindFirstChild("PlayerGui") or CoreGui
+
+local oldGui = root:FindFirstChild("DevqorMM2Gui")
+if oldGui then
+	oldGui:Destroy()
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "DevqorMM2Gui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = root
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 480, 0, 360)
+mainFrame.Position = UDim2.new(0.5, -240, 0.5, -180)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 18, 22)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Visible = true
+mainFrame.ZIndex = 2
+mainFrame.Parent = screenGui
+
+-- Pop-up bounce animation setup
+mainFrame.Size = UDim2.new(0, 0, 0, 0)
+mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+local openTween = TweenService:Create(mainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	Size = UDim2.new(0, 480, 0, 360),
+	Position = UDim2.new(0.5, -240, 0.5, -180)
+})
+openTween:Play()
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = mainFrame
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 220, 80)
+stroke.Thickness = 2
+stroke.Parent = mainFrame
+
+local matrixContainer = Instance.new("Frame")
+matrixContainer.Name = "MatrixContainer"
+matrixContainer.Size = UDim2.new(1, 0, 1, 0)
+matrixContainer.BackgroundTransparency = 1
+matrixContainer.BorderSizePixel = 0
+matrixContainer.ZIndex = 1
+matrixContainer.Parent = mainFrame
+
+local matrixCorner = Instance.new("UICorner")
+matrixCorner.CornerRadius = UDim.new(0, 12)
+matrixCorner.Parent = matrixContainer
+
+task.spawn(function()
+	local characters = {"0", "1"}
+	while root.Parent do
+		pcall(function()
+			local drop = Instance.new("TextLabel")
+			drop.Size = UDim2.new(0, 20, 0, 20)
+			drop.Position = UDim2.new(math.random(), 0, -0.05, 0)
+			drop.BackgroundTransparency = 1
+			drop.Font = Enum.Font.Code
+			drop.Text = characters[math.random(1, #characters)]
+			drop.TextColor3 = Color3.fromRGB(0, math.random(150, 255), 50)
+			drop.TextSize = math.random(12, 20)
+			drop.TextTransparency = math.random(30, 70) / 100
+			drop.ZIndex = 1
+			drop.Parent = matrixContainer
+
+			local fallDuration = math.random(3, 7)
+			local tweenInfo = TweenInfo.new(fallDuration, Enum.EasingStyle.Linear, Enum.EasingDirection.Out)
+			local tween = TweenService:Create(drop, tweenInfo, {
+				Position = UDim2.new(drop.Position.X.Scale, 0, 1.05, 0),
+				TextTransparency = 1
+			})
+			tween:Play()
+			tween.Completed:Connect(function()
+				drop:Destroy()
+			end)
+		end)
+		task.wait(0.25)
+	end
+end)
+
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(20, 25, 30)
+titleBar.BorderSizePixel = 0
+titleBar.ZIndex = 2
+titleBar.Parent = mainFrame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 12)
+titleCorner.Parent = titleBar
+
+local titleFix = Instance.new("Frame")
+titleFix.Size = UDim2.new(1, 0, 0, 10)
+titleFix.Position = UDim2.new(0, 0, 1, -10)
+titleFix.BackgroundColor3 = Color3.fromRGB(20, 25, 30)
+titleFix.BorderSizePixel = 0
+titleFix.ZIndex = 2
+titleFix.Parent = titleBar
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, -200, 1, 0)
+titleLabel.Position = UDim2.new(0, 12, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.Text = "Devqor's MM2 Script // Hub (Reloaded)"
+titleLabel.TextColor3 = Color3.fromRGB(0, 255, 90)
+titleLabel.TextSize = 14
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.ZIndex = 3
+titleLabel.Parent = titleBar
+
+local statusIndicator = Instance.new("TextLabel")
+statusIndicator.Size = UDim2.new(0, 95, 0, 22)
+statusIndicator.Position = UDim2.new(1, -210, 0.5, -11)
+statusIndicator.BackgroundColor3 = Color3.fromRGB(15, 50, 25)
+statusIndicator.BorderColor3 = Color3.fromRGB(0, 220, 80)
+statusIndicator.Font = Enum.Font.GothamBold
+statusIndicator.Text = "AC BYPASS: ON"
+statusIndicator.TextColor3 = Color3.fromRGB(0, 255, 90)
+statusIndicator.TextSize = 9
+statusIndicator.ZIndex = 4
+statusIndicator.Parent = titleBar
+
+local statusCorner = Instance.new("UICorner")
+statusCorner.CornerRadius = UDim.new(0, 5)
+statusCorner.Parent = statusIndicator
+
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 28, 0, 24)
+minimizeBtn.Position = UDim2.new(1, -72, 0.5, -12)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(35, 42, 52)
+minimizeBtn.BorderSizePixel = 0
+minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.Text = "-"
+minimizeBtn.TextColor3 = Color3.fromRGB(220, 220, 230)
+minimizeBtn.TextSize = 14
+minimizeBtn.ZIndex = 5
+minimizeBtn.Parent = titleBar
+
+local minCorner = Instance.new("UICorner")
+minCorner.CornerRadius = UDim.new(0, 5)
+minCorner.Parent = minimizeBtn
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 28, 0, 24)
+closeBtn.Position = UDim2.new(1, -38, 0.5, -12)
+closeBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+closeBtn.BorderSizePixel = 0
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.TextSize = 12
+closeBtn.ZIndex = 5
+closeBtn.Parent = titleBar
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 5)
+closeCorner.Parent = closeBtn
+
+local titleDivider = Instance.new("Frame")
+titleDivider.Size = UDim2.new(1, 0, 0, 1)
+titleDivider.Position = UDim2.new(0, 0, 0, 40)
+titleDivider.BackgroundColor3 = Color3.fromRGB(0, 100, 40)
+titleDivider.BorderSizePixel = 0
+titleDivider.ZIndex = 3
+titleDivider.Parent = mainFrame
+
+local sidebar = Instance.new("Frame")
+sidebar.Size = UDim2.new(0, 130, 1, -41)
+sidebar.Position = UDim2.new(0, 0, 0, 41)
+sidebar.BackgroundColor3 = Color3.fromRGB(18, 22, 28)
+sidebar.BorderSizePixel = 0
+sidebar.ZIndex = 2
+sidebar.Parent = mainFrame
+
+local sideLayout = Instance.new("UIListLayout")
+sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+sideLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
+sideLayout.Padding = UDim.new(0, 6)
+sideLayout.Parent = sidebar
+
+local sidePadding = Instance.new("UIPadding")
+sidePadding.PaddingTop = UDim.new(0, 10)
+sidePadding.Parent = sidebar
+
+local profileContainer = Instance.new("Frame")
+profileContainer.Size = UDim2.new(1, -12, 0, 46)
+profileContainer.Position = UDim2.new(0, 6, 1, -52)
+profileContainer.BackgroundColor3 = Color3.fromRGB(22, 28, 36)
+profileContainer.BorderSizePixel = 0
+profileContainer.ZIndex = 3
+profileContainer.Parent = sidebar
+
+local profileCorner = Instance.new("UICorner")
+profileCorner.CornerRadius = UDim.new(0, 6)
+profileCorner.Parent = profileContainer
+
+local profileStroke = Instance.new("UIStroke")
+profileStroke.Color = Color3.fromRGB(0, 150, 60)
+profileStroke.Thickness = 1
+profileStroke.Parent = profileContainer
+
+local avatarImg = Instance.new("ImageLabel")
+avatarImg.Size = UDim2.new(0, 32, 0, 32)
+avatarImg.Position = UDim2.new(0, 6, 0.5, -16)
+avatarImg.BackgroundTransparency = 1
+avatarImg.Image = "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150"
+avatarImg.ZIndex = 4
+avatarImg.Parent = profileContainer
+
+local avatarCorner = Instance.new("UICorner")
+avatarCorner.CornerRadius = UDim.new(1, 0)
+avatarCorner.Parent = avatarImg
+
+local usernameLabel = Instance.new("TextLabel")
+usernameLabel.Size = UDim2.new(1, -42, 0, 16)
+usernameLabel.Position = UDim2.new(0, 42, 0, 6)
+usernameLabel.BackgroundTransparency = 1
+usernameLabel.Font = Enum.Font.GothamBold
+usernameLabel.Text = player.Name
+usernameLabel.TextColor3 = Color3.fromRGB(240, 240, 250)
+usernameLabel.TextSize = 11
+usernameLabel.TextXAlignment = Enum.TextXAlignment.Left
+usernameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+usernameLabel.ZIndex = 4
+usernameLabel.Parent = profileContainer
+
+local useridLabel = Instance.new("TextLabel")
+useridLabel.Size = UDim2.new(1, -42, 0, 14)
+useridLabel.Position = UDim2.new(0, 42, 0, 24)
+useridLabel.BackgroundTransparency = 1
+useridLabel.Font = Enum.Font.Code
+useridLabel.Text = "ID: " .. player.UserId
+useridLabel.TextColor3 = Color3.fromRGB(0, 220, 80)
+useridLabel.TextSize = 9
+useridLabel.TextXAlignment = Enum.TextXAlignment.Left
+useridLabel.TextTruncate = Enum.TextTruncate.AtEnd
+useridLabel.ZIndex = 4
+useridLabel.Parent = profileContainer
+
+local container = Instance.new("Frame")
+container.Size = UDim2.new(1, -130, 1, -41)
+container.Position = UDim2.new(0, 130, 0, 41)
+container.BackgroundTransparency = 1
+container.ZIndex = 2
+container.Parent = mainFrame
+
+local floatLogo = Instance.new("ImageButton")
+floatLogo.Name = "DevqorFloatLogo"
+floatLogo.Size = UDim2.new(0, 50, 0, 50)
+floatLogo.Position = UDim2.new(0, 90, 0.5, -25)
+floatLogo.BackgroundColor3 = Color3.fromRGB(15, 18, 22)
+floatLogo.Visible = false
+floatLogo.Active = true
+floatLogo.Draggable = true
+floatLogo.ZIndex = 10
+floatLogo.Parent = screenGui
+
+local floatCorner = Instance.new("UICorner")
+floatCorner.CornerRadius = UDim.new(1, 0)
+floatCorner.Parent = floatLogo
+
+local floatStroke = Instance.new("UIStroke")
+floatStroke.Color = Color3.fromRGB(0, 255, 90)
+floatStroke.Thickness = 2
+floatStroke.Parent = floatLogo
+
+local floatImg = Instance.new("ImageLabel")
+floatImg.Size = UDim2.new(1, -6, 1, -6)
+floatImg.Position = UDim2.new(0, 3, 0, 3)
+floatImg.BackgroundTransparency = 1
+floatImg.Image = "rbxthumb://type=AvatarHeadShot&id=" .. player.UserId .. "&w=150&h=150"
+floatImg.ZIndex = 11
+floatImg.Parent = floatLogo
+
+local floatImgCorner = Instance.new("UICorner")
+floatImgCorner.CornerRadius = UDim.new(1, 0)
+floatImgCorner.Parent = floatImg
+
+minimizeBtn.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+	floatLogo.Visible = true
+end)
+
+floatLogo.MouseButton1Click:Connect(function()
+	floatLogo.Visible = false
+	mainFrame.Visible = true
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	screenGui:Destroy()
+end)
+
+local espEnabled = false
+local autoGrabGun = false
+local walkSpeedEnabled = false
+local jumpPowerEnabled = false
+local fullbrightEnabled = false
+local xrayEnabled = false
+local noClipEnabled = false
+local noclipConnection = nil
+
+local activeHighlights = {}
+local sheriffBotEnabled = false
+local murdererBotEnabled = false
+local safeHavenModel = nil
+local antiCheatBypassEnabled = true
+
+local autoFarmCoinsEnabled = false
+
+task.spawn(function()
+	pcall(function()
+		local oldNamecall
+		oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+			if not antiCheatBypassEnabled then return oldNamecall(self, ...) end
+			local method = getnamecallmethod()
+			if method == "Kick" and self == player then
+				return nil
+			end
+			return oldNamecall(self, ...)
+		end)
+	end)
+end)
+
+local function buildSafeHaven()
+	if safeHavenModel then
+		safeHavenModel:Destroy()
+	end
+	
+	safeHavenModel = Instance.new("Model")
+	safeHavenModel.Name = "DevqorSafeHaven"
+	safeHavenModel.Parent = Workspace
+	
+	local function createPart(size, cframe, color, material, transparency, name)
+		local part = Instance.new("Part")
+		part.Name = name or "Part"
+		part.Size = size
+		part.CFrame = cframe
+		part.Color = color
+		part.Material = material or Enum.Material.SmoothPlastic
+		part.Transparency = transparency or 0
+		part.Anchored = true
+		part.Parent = safeHavenModel
+		return part
+	end
+	
+	local basePos = CFrame.new(0, 150, 0)
+	createPart(Vector3.new(90, 1, 90), basePos * CFrame.new(0, -1, 0), Color3.fromRGB(46, 139, 87), Enum.Material.Grass, 0, "GreenGrassLawn")
+end
+
+pcall(function() buildSafeHaven() end)
+
+local tabs = {}
+local scaleFactorValue = Instance.new("NumberValue")
+scaleFactorValue.Value = 1
+scaleFactorValue.Parent = screenGui
+
+local function createTab(name, layoutOrder)
+	local tabBtn = Instance.new("TextButton")
+	tabBtn.Name = name .. "Tab"
+	tabBtn.Size = UDim2.new(1, -12, 0, 32)
+	tabBtn.BackgroundColor3 = Color3.fromRGB(28, 35, 45)
+	tabBtn.BorderSizePixel = 0
+	tabBtn.Font = Enum.Font.GothamSemibold
+	tabBtn.Text = name
+	tabBtn.TextColor3 = Color3.fromRGB(180, 180, 190)
+	tabBtn.TextSize = 12
+	tabBtn.LayoutOrder = layoutOrder
+	tabBtn.ZIndex = 3
+	tabBtn.Parent = sidebar
+
+	local tCorner = Instance.new("UICorner")
+	tCorner.CornerRadius = UDim.new(0, 6)
+	tCorner.Parent = tabBtn
+
+	local page = Instance.new("ScrollingFrame")
+	page.Name = name .. "Page"
+	page.Size = UDim2.new(1, 0, 1, 0)
+	page.BackgroundTransparency = 1
+	page.BorderSizePixel = 0
+	page.CanvasSize = UDim2.new(0, 0, 0, 350)
+	page.ScrollBarThickness = 3
+	page.Visible = false
+	page.ZIndex = 2
+	page.Parent = container
+
+	local pageLayout = Instance.new("UIListLayout")
+	pageLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	pageLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+	pageLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	pageLayout.Padding = UDim.new(0, 8)
+	pageLayout.Parent = page
+
+	local pagePadding = Instance.new("UIPadding")
+	pagePadding.PaddingTop = UDim.new(0, 10)
+	pagePadding.PaddingBottom = UDim.new(0, 10)
+	pagePadding.Parent = page
+
+	tabs[name] = {Button = tabBtn, Page = page}
+	return tabBtn, page
+end
+
+local function selectTab(tabName)
+	for name, data in pairs(tabs) do
+		if name == tabName then
+			data.Button.BackgroundColor3 = Color3.fromRGB(0, 180, 70)
+			data.Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+			data.Page.Visible = true
+		else
+			data.Button.BackgroundColor3 = Color3.fromRGB(28, 35, 45)
+			data.Button.TextColor3 = Color3.fromRGB(180, 180, 190)
+			data.Page.Visible = false
+		end
+	end
+end
+
+local combatBtn, combatPage = createTab("Combat", 1)
+local farmBtn, farmPage = createTab("Coin Farm", 2)
+local visualBtn, visualPage = createTab("Visuals", 3)
+local playerBtn, playerPage = createTab("Player", 4)
+local teleportBtn, teleportPage = createTab("Teleports", 5)
+
+combatBtn.MouseButton1Click:Connect(function() selectTab("Combat") end)
+farmBtn.MouseButton1Click:Connect(function() selectTab("Coin Farm") end)
+visualBtn.MouseButton1Click:Connect(function() selectTab("Visuals") end)
+playerBtn.MouseButton1Click:Connect(function() selectTab("Player") end)
+teleportBtn.MouseButton1Click:Connect(function() selectTab("Teleports") end)
+
+selectTab("Combat")
+
+local allInteractiveElements = {}
+
+local function createToggle(parent, text, initial, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -16, 0, 32)
+	btn.BackgroundColor3 = initial and Color3.fromRGB(20, 80, 40) or Color3.fromRGB(25, 30, 38)
+	btn.BorderSizePixel = 0
+	btn.Font = Enum.Font.GothamSemibold
+	btn.Text = text .. ": " .. (initial and "ON" or "OFF")
+	btn.TextColor3 = initial and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(180, 180, 190)
+	btn.TextSize = 12
+	btn.ZIndex = 3
+	btn.Parent = parent
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 6)
+	c.Parent = btn
+
+	local s = Instance.new("UIStroke")
+	s.Color = initial and Color3.fromRGB(0, 255, 90) or Color3.fromRGB(50, 60, 75)
+	s.Thickness = 1
+	s.Parent = btn
+
+	table.insert(allInteractiveElements, {Button = btn, BaseHeight = 32, BaseTextSize = 12})
+
+	local state = initial
+	btn.MouseButton1Click:Connect(function()
+		state = not state
+		btn.Text = text .. ": " .. (state and "ON" or "OFF")
+		btn.TextColor3 = state and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(180, 180, 190)
+		btn.BackgroundColor3 = state and Color3.fromRGB(20, 80, 40) or Color3.fromRGB(25, 30, 38)
+		s.Color = state and Color3.fromRGB(0, 255, 90) or Color3.fromRGB(50, 60, 75)
+		callback(state)
+	end)
+	return btn
+end
+
+local function createButton(parent, text, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -16, 0, 32)
+	btn.BackgroundColor3 = Color3.fromRGB(30, 38, 48)
+	btn.BorderSizePixel = 0
+	btn.Font = Enum.Font.GothamSemibold
+	btn.Text = text
+	btn.TextColor3 = Color3.fromRGB(220, 220, 230)
+	btn.TextSize = 12
+	btn.ZIndex = 3
+	btn.Parent = parent
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 6)
+	c.Parent = btn
+
+	local s = Instance.new("UIStroke")
+	s.Color = Color3.fromRGB(60, 80, 100)
+	s.Thickness = 1
+	s.Parent = btn
+
+	table.insert(allInteractiveElements, {Button = btn, BaseHeight = 32, BaseTextSize = 12})
+
+	btn.MouseButton1Click:Connect(callback)
+	return btn
+end
+
+createToggle(combatPage, "Auto Grab Gun", false, function(state) autoGrabGun = state end)
+createToggle(combatPage, "Sheriff Bot (Target Murderer)", false, function(state) sheriffBotEnabled = state end)
+createToggle(combatPage, "Murderer Bot (Cycle Everyone)", false, function(state) murdererBotEnabled = state end)
+createButton(combatPage, "Teleport to Sheriff", function()
+	pcall(function()
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p ~= player and p.Character then
+				local hasGun = false
+				local function check(item)
+					if item:IsA("Tool") and (item.Name:lower():find("gun") or item.Name:lower():find("revolver")) then hasGun = true end
+				end
+				for _, item in ipairs(p.Character:GetChildren()) do check(item) end
+				if p:FindFirstChild("Backpack") then
+					for _, item in ipairs(p.Backpack:GetChildren()) do check(item) end
+				end
+				if hasGun and p.Character:FindFirstChild("HumanoidRootPart") and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+					player.Character.HumanoidRootPart.CFrame = p.Character.HumanoidRootPart.CFrame + Vector3.new(0, 3, 0)
+					break
+				end
+			end
+		end
+	end)
+end)
+
+createToggle(farmPage, "Auto Farm Coins (Smart Collector)", false, function(state) autoFarmCoinsEnabled = state end)
+
+createToggle(visualPage, "Player ESP (Roles)", false, function(state)
+	espEnabled = state
+	if not espEnabled then
+		for _, h in pairs(activeHighlights) do if h then h:Destroy() end end
+		activeHighlights = {}
+	end
+end)
+createToggle(visualPage, "Fullbright", false, function(state)
+	fullbrightEnabled = state
+	if fullbrightEnabled then
+		Lighting.Brightness = 2 Lighting.ClockTime = 14 Lighting.GlobalShadows = false Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+	else
+		Lighting.GlobalShadows = true Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
+	end
+end)
+createToggle(visualPage, "X-Ray Walls", false, function(state)
+	xrayEnabled = state
+	for _, part in ipairs(Workspace:GetDescendants()) do
+		if part:IsA("BasePart") and not part.Parent:FindFirstChild("Humanoid") then
+			part.LocalTransparencyModifier = xrayEnabled and 0.6 or 0
+		end
+	end
+end)
+
+createToggle(playerPage, "Custom WalkSpeed", false, function(state) walkSpeedEnabled = state end)
+createToggle(playerPage, "Custom JumpPower", false, function(state) jumpPowerEnabled = state end)
+createToggle(playerPage, "Noclip", false, function(state)
+	noClipEnabled = state
+	if noClipEnabled then
+		noclipConnection = RunService.Stepped:Connect(function()
+			if player.Character then
+				for _, part in ipairs(player.Character:GetDescendants()) do
+					if part:IsA("BasePart") then part.CanCollide = false end
+				end
+			end
+		end)
+	else
+		if noclipConnection then noclipConnection:Disconnect() noclipConnection = nil end
+	end
+end)
+
+createButton(teleportPage, "Teleport to Lobby / Spawn", function()
+	pcall(function()
+		for _, obj in ipairs(Workspace:GetDescendants()) do
+			if obj:IsA("SpawnLocation") and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+				player.Character.HumanoidRootPart.CFrame = obj.CFrame + Vector3.new(0, 3, 0)
+				return
+			end
+		end
+		if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+			player.Character.HumanoidRootPart.CFrame = CFrame.new(0, 50, 0)
+		end
+	end)
+end)
+
+createButton(teleportPage, "Teleport to Safe Haven", function()
+	pcall(function()
+		if not safeHavenModel or not safeHavenModel.Parent then buildSafeHaven() end
+		if player.Character and player.Character:FindFirstChild("HumanoidRootPart") 
+    
