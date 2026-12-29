@@ -116,7 +116,7 @@ titleLabel.Size = UDim2.new(1, -200, 1, 0)
 titleLabel.Position = UDim2.new(0, 12, 0, 0)
 titleLabel.BackgroundTransparency = 1
 titleLabel.Font = Enum.Font.GothamBold
-titleLabel.Text = "Devqor's MM2 Script // Hub (Reloaded)"
+titleLabel.Text = "Devqor's MM2 Script // Hub"
 titleLabel.TextColor3 = Color3.fromRGB(0, 255, 90)
 titleLabel.TextSize = 14
 titleLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -322,6 +322,7 @@ local safeHavenModel = nil
 local antiCheatBypassEnabled = true
 
 local autoFarmCoinsEnabled = false
+local coinTeleportSpeed = 16
 
 task.spawn(function()
 	pcall(function()
@@ -590,6 +591,7 @@ end)
 
 createButton(teleportPage, "Teleport to Safe Haven", function()
 	pcall(function()
-		if not safeHavenModel or not safeHavenModel.Parent then buildSafeHaven() end
-		if player.Character and player.Character:FindFirstChild("HumanoidRootPart") 
-    
+		if not safeHavenModel or not safeHavenModel.Parent then
+			buildSafeHaven()
+		end
+		local lawn = safeHavenModel and safeHavenModel:FindFir
